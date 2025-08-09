@@ -1,0 +1,118 @@
+# Makefile para el proyecto refactorizado con Clean Code
+# Compilador
+CXX = g++
+
+# Flags de compilación
+CXXFLAGS = -std=c++11 -Wall -Wextra -O2
+
+# Librerías
+LIBS = -lsfml-graphics -lsfml-window -lsfml-system
+
+# Archivos fuente principales
+SOURCES = Main.cpp \
+          Menu.cpp \
+          MenuUI.cpp \
+          GestorCitas.cpp \
+          OperacionesBancarias.cpp \
+          GestorCuentas.cpp \
+          Banco.cpp \
+          SucursalBancaria.cpp \
+          ArbolAVLSucursales.cpp \
+          Cuenta.cpp \
+          CuentaAhorro.cpp \
+          CuentaCorriente.cpp \
+          FechaHora.cpp \
+          Validaciones.cpp \
+          ListaDobleCircular.cpp \
+          Cita.cpp \
+          GestorSucursales.cpp \
+          OrdenadorCuentas.cpp \
+          BusquedaBinaria.cpp \
+          Cifrado.cpp \
+          CifradoCRC32.cpp \
+          GeneradorQR.cpp \
+          qrcodegen.cpp \
+          Marquesina.cpp \
+          MarquesinaBanner.cpp
+
+# Archivos de prueba
+TEST_SOURCES = test_refactor.cpp \
+               test_simple_citas.cpp \
+               test_citas_mejoradas.cpp \
+               test_sucursales.cpp
+
+# Archivos objeto
+OBJECTS = $(SOURCES:.cpp=.o)
+TEST_OBJECTS = $(TEST_SOURCES:.cpp=.o)
+
+# Ejecutables
+TARGET = banco_refactor
+TEST_TARGET = test_refactor
+
+# Regla principal
+all: $(TARGET)
+
+# Compilar el programa principal
+$(TARGET): $(OBJECTS)
+	$(CXX) $(OBJECTS) -o $(TARGET) $(LIBS)
+	@echo "✅ Compilación exitosa: $(TARGET)"
+
+# Compilar pruebas
+test: $(TEST_TARGET)
+
+$(TEST_TARGET): $(TEST_OBJECTS) $(filter-out Main.o, $(OBJECTS))
+	$(CXX) $(TEST_OBJECTS) $(filter-out Main.o, $(OBJECTS)) -o $(TEST_TARGET) $(LIBS)
+	@echo "✅ Pruebas compiladas exitosamente: $(TEST_TARGET)"
+
+# Regla para archivos objeto
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+# Limpiar archivos generados
+clean:
+	rm -f *.o $(TARGET) $(TEST_TARGET)
+	@echo "🧹 Archivos objeto y ejecutables eliminados"
+
+# Ejecutar pruebas
+run-test: test
+	./$(TEST_TARGET)
+
+# Ejecutar programa principal
+run: $(TARGET)
+	./$(TARGET)
+
+# Verificar sintaxis sin compilar
+check:
+	@echo "🔍 Verificando sintaxis..."
+	@for file in $(SOURCES); do \
+		echo "Verificando $$file..."; \
+		$(CXX) $(CXXFLAGS) -fsyntax-only $$file; \
+	done
+	@echo "✅ Verificación de sintaxis completada"
+
+# Mostrar información del proyecto
+info:
+	@echo "📋 Información del Proyecto Refactorizado"
+	@echo "=========================================="
+	@echo "Archivos fuente principales: $(words $(SOURCES))"
+	@echo "Archivos de prueba: $(words $(TEST_SOURCES))"
+	@echo "Total de archivos: $(words $(SOURCES) $(TEST_SOURCES))"
+	@echo ""
+	@echo "Nuevas clases creadas:"
+	@echo "  - MenuUI (Interfaz de usuario)"
+	@echo "  - GestorCitas (Gestión de citas)"
+	@echo "  - OperacionesBancarias (Operaciones financieras)"
+	@echo "  - GestorCuentas (Gestión de cuentas)"
+	@echo ""
+	@echo "Comandos disponibles:"
+	@echo "  make        - Compilar programa principal"
+	@echo "  make test   - Compilar y ejecutar pruebas"
+	@echo "  make run    - Compilar y ejecutar programa"
+	@echo "  make clean  - Limpiar archivos generados"
+	@echo "  make check  - Verificar sintaxis"
+	@echo "  make info   - Mostrar esta información"
+
+# Ayuda
+help: info
+
+.PHONY: all test clean run run-test check info help
